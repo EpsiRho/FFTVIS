@@ -1,0 +1,33 @@
+name: FVZ ports
+on:
+  push:
+    paths: ['FFTVIS/**', 'JS/**', 'Python/**', 'tests/**', '.github/workflows/ports.yml']
+  pull_request:
+    paths: ['FFTVIS/**', 'JS/**', 'Python/**', 'tests/**', '.github/workflows/ports.yml']
+jobs:
+  interop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - run: python -m pip install ./Python
+      - run: npm --prefix JS test
+      - run: python -m unittest discover -s Python/tests
+      - run: |
+          mkdir -p "$RUNNER_TEMP/fvz-interop"
+          node tests/interop.js "$RUNNER_TEMP/fvz-interop" write
+          python tests/interop.py "$RUNNER_TEMP/fvz-interop" write
+          dotnet run --project tests/Interop -- "$RUNNER_TEMP/fvz-interop" write
+          node tests/interop.js "$RUNNER_TEMP/fvz-interop" verify
+          python tests/interop.py "$RUNNER_TEMP/fvz-interop" verify
+          dotnet run --project tests/Interop -- "$RUNNER_TEMP/fvz-interop" verify

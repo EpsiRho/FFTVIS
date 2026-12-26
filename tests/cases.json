@@ -1,0 +1,8 @@
+[
+  ["normalized", 0, 8, true, 0],
+  ["mel", 1, 12, true, 0],
+  ["log", 2, 16, false, 0],
+  ["brotli", 0, 6, true, 2],
+  ["zstd", 1, 9, true, 1],
+  ["zstd-nodelta", 2, 4, false, 1]
+]
