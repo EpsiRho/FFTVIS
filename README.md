@@ -5,7 +5,7 @@ Playing back pre-generated frames is much lighter than running an FFT in real ti
 
 Version 3 stores values quantized to 4–16 bits, delta encoded between frames and compressed with brotli (or zstd). It can also apply a peak-meter fall at encode time, store stereo, and records each band's frequency edges so clients can find bass, mids and highs.
 
-This repo contains the C# library, a small demo tool, and a JavaScript decoder. If you're building something with the format, also see [FreqFreak](https://github.com/EpsiRho/FreqFreak), a Windows app with live visualizations and an FVZ encoder, decoder and player, and the [blog post](https://epsirho.com/posts/fft-blog) about the project.
+This repo contains the C# library, a small demo tool, and full JavaScript and Python ports. If you're building something with the format, also see [FreqFreak](https://github.com/EpsiRho/FreqFreak), a Windows app with live visualizations and an FVZ encoder, decoder and player, and the [blog post](https://epsirho.com/posts/fft-blog) about the project.
 
 # Quick Start
 The C# library is on [NuGet](https://www.nuget.org/packages/FFTVIS). It relies on NAudio, FftSharp and ZstdNet (only needed for zstd files).
@@ -39,6 +39,19 @@ float[] frame = fv.GetFrameFromTime(playerTimeMs);       // blends the two neare
 float[] right = fv.GetFrameFromTime(playerTimeMs, channel: 1);
 var (bassStart, bassEnd) = fv.metadata.BandRange(20, 150); // bands whose centre lies in 20-150 Hz
 ```
+
+## JavaScript and Python
+
+Both ports read v2 and v3 and generate v3 files using the same centered FFT windows, frequency mappings, quantization and delta encoding as the C# library.
+
+| Language | Install from checkout | Usage |
+|---|---|---|
+| JavaScript (Node.js / browser) | `npm install ./JS` | [JS README](JS/README.md) |
+| Python (NumPy) | `python -m pip install ./Python` | [Python README](Python/README.md) |
+
+Node.js and Python support audio file loading with FFmpeg/ffprobe installed, or accept decoded PCM directly. Browser JavaScript can load Web Audio data. The packages are installable locally; registry publishing is separate.
+
+The [interop tests](tests/) compare files and frame values across implementations.
 
 # Format, version 3
 All numbers are little-endian. Fields are at fixed offsets; nothing depends on struct padding.
@@ -110,3 +123,4 @@ Version 1 used grouped compression stages (None, Zstd, Zstd+Quant, Zstd+Quant+De
 
 ## Version 2 header
 For reading old files: magic (8), int32 version at 8, uint32 FFT resolution at 12, uint16 bands at 16, uint16 frame rate at 18, uint32 frames at 20, float32 max amplitude at 24, uint16 compression bitmask at 28 (1 zstd, 2 quantize, 4 delta), uint8 quantize level at 32 (0 = 16-bit, 1 = 8-bit); payload at 36. Delta-encoded quantized values are signed and map back with `(v / 32767 + 1) / 2` (or `/127` for 8-bit).
+

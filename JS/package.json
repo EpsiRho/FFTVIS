@@ -1,0 +1,12 @@
+{
+  "name": "fftvis",
+  "version": "2.0.0",
+  "description": "FFTVIS v2/v3 decoder and v3 encoder",
+  "license": "MIT",
+  "repository": {"type":"git","url":"https://github.com/EpsiRho/FFTVIS.git","directory":"JS"},
+  "main": "index.js",
+  "exports": {".": {"import":"./index.mjs","require":"./index.js"}, "./fvzDecoder.js":"./fvzDecoder.js", "./fvzEncoder.js":"./fvzEncoder.js"},
+  "files": ["index.js","index.mjs","fvzDecoder.js","fvzEncoder.js","VisualizerPlayer.js","README.md","LICENSE.txt"],
+  "scripts": {"test":"node --test test/*.test.js"},
+  "engines": {"node":">=20"}
+}
